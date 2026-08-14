@@ -21,5 +21,5 @@ plt.grid(True)
 plt.legend(title="Temperature")
 
 plt.tight_layout()
-plt.savefig("Diode_IV.png", dpi=350)
+plt.savefig("IV_Characteristics.png", dpi=350)
 plt.show()
