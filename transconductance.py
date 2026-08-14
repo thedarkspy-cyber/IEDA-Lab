@@ -1,47 +1,27 @@
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
+import pandas as pd, numpy as np, matplotlib.pyplot as plt
 
-# Read the CSV file
-df = pd.read_csv("MOSFET_ID_VGS.csv")
+dft = pd.read_csv('MOSFET_ID_VGS.csv') # columns: V_DS (V), V_GS (V), I_D (mA)
 
-# Use the highest VDS value
-max_vds = df["V_DS (V)"].max()
-data = df[df["V_DS (V)"] == max_vds]
+fig, ax = plt.subplots(1, 2, figsize=(11, 4.2)) # two panels side by side
 
-# Sort by VGS
-data = data.sort_values("V_GS (V)")
+for v_ds, g in dft.groupby('V_DS (V)'):
+    g = g.sort_values('V_GS (V)') # ALWAYS sort the sweep axis
+    gm = np.gradient(g['I_D (mA)'], g['V_GS (V)'])
 
-vgs = data["V_GS (V)"].values
-id_ = data["I_D (mA)"].values
+    ax[0].plot(g['V_GS (V)'], g['I_D (mA)'], linewidth=2,
+    label=f'$V_{{DS}}$ = {v_ds} V')
+    ax[1].plot(g['V_GS (V)'], gm, linewidth=2,
+    label=f'$V_{{DS}}$ = {v_ds} V')
 
-# Calculate transconductance
-gm = np.gradient(id_, vgs)
+ax[0].set_title('Transfer characteristics', fontweight='bold')
+ax[0].set_xlabel('$V_{GS}$ (V)'); ax[0].set_ylabel('$I_D$ (mA)')
+ax[1].set_title('Transconductance $g_m = dI_D/dV_{GS}$', fontweight='bold')
+ax[1].set_xlabel('$V_{GS}$ (V)'); ax[1].set_ylabel('$g_m$ (mS)')
 
-# Find peak gm
-peak_index = np.argmax(gm)
-peak_gm = gm[peak_index]
-peak_vgs = vgs[peak_index]
-
-print("Maximum gm =", peak_gm, "mA/V")
-print("Occurs at VGS =", peak_vgs, "V")
-
-# Plot
-plt.figure(figsize=(8,6))
-plt.plot(vgs, gm, marker='o', linewidth=2)
-plt.scatter(peak_vgs, peak_gm, color='red', label='Peak gm')
-
-plt.annotate(f"Peak = {peak_gm:.2f}",
-             (peak_vgs, peak_gm),
-             xytext=(10,10),
-             textcoords="offset points")
-
-plt.title("Transconductance (gm)")
-plt.xlabel("VGS (V)")
-plt.ylabel("gm (mA/V)")
-plt.grid(True)
-plt.legend()
+for a in ax:
+    a.grid(True, linestyle='--', alpha=0.6)
+    a.legend(fontsize=9)
 
 plt.tight_layout()
-plt.savefig("Transconductance.png", dpi=300)
+plt.savefig('gm_transfer.png', dpi=300) # save BEFORE show
 plt.show()
