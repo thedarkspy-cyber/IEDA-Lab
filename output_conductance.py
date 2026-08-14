@@ -2,37 +2,32 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Read data
 df = pd.read_csv("MOSFET_ID_VDS.csv")
-
-# Select highest gate voltage
 max_vgs = df["V_GS (V)"].max()
-data = df[df["V_GS (V)"] == max_vgs]
 
-vds = data["V_DS (V)"].values
-id_ = data["I_D (mA)"].values
+plt.figure(2, figsize=(10, 6))          # second, separate window
 
-# Calculate output conductance (mA/V)
-gd = np.gradient(id_, vds)
+for v_gs, group in df.groupby("V_GS (V)"):
+    group = group.sort_values("V_DS (V)")     # guarantee ascending V_DS
+    v_ds = group["V_DS (V)"]
+    i_d  = group["I_D (mA)"]
+    gd   = np.gradient(i_d, v_ds)              # mA/V = mS
 
-# Output resistance (kΩ)
-ro = 1 / gd
+    plt.plot(v_ds, gd, marker='s', linestyle='--', linewidth=2,
+              label=f"$V_{{GS}}$ = {v_gs} V")
 
-# Saturation point (maximum VDS)
-sat_index = np.argmax(vds)
+    if v_gs == max_vgs:
+        gd_sat  = gd[-3:].mean()               # average last 3 pts, not just 1
+        ro_kohm = 1 / gd_sat
+        print(f"Highest V_GS = {v_gs} V")
+        print(f"gd (saturation) = {gd_sat:.4f} mS")
+        print(f"ro = 1/gd = {ro_kohm:.2f} kΩ")
 
-print("Highest VGS =", max_vgs, "V")
-print("Output Conductance at saturation =", gd[sat_index], "mA/V")
-print("Output Resistance at saturation =", ro[sat_index], "kΩ")
-
-plt.figure(figsize=(8,6))
-plt.plot(vds, gd, marker='o', label='gd')
-plt.xlabel("VDS (V)")
-plt.ylabel("gd (mA/V)")
-plt.title("Output Conductance")
-plt.grid(True)
-plt.legend()
+plt.xlabel("$V_{DS}$ (V)")
+plt.ylabel("$g_d$ (mS)")
+plt.title("Differential Output Conductance")
+plt.grid(True, linestyle='--', alpha=0.6)
+plt.legend(title="Gate-Source Voltage")
 plt.tight_layout()
-
 plt.savefig("Output_Conductance.png", dpi=300)
 plt.show()
