@@ -23,5 +23,5 @@ for a in ax:
     a.legend(fontsize=9)
 
 plt.tight_layout()
-plt.savefig('gm_transfer.png', dpi=300) # save BEFORE show
+plt.savefig('Transconductance.png', dpi=300) # save BEFORE show
 plt.show()

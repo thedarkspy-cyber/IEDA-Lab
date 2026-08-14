@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 # Read data
 df = pd.read_csv("Diode_IV_Temperature.csv")
 
-plt.figure(figsize=(8,6))
+plt.figure(figsize=(10,6))
 
 # Plot one curve for each temperature
 for temp, group in df.groupby("T (C)"):
